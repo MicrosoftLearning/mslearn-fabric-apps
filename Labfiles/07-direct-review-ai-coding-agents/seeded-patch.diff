@@ -1,0 +1,48 @@
+diff --git a/packages/data/src/Vendor.ts b/packages/data/src/Vendor.ts
+new file mode 100644
+index 0000000..cb904d2
+--- /dev/null
++++ b/packages/data/src/Vendor.ts
+@@ -0,0 +1,8 @@
++import { entity, uuid, text, email } from '@microsoft/rayfin-core';
++
++@entity()
++export class Vendor {
++  @uuid() id!: string;
++  @text() name!: string;
++  @email({ max: 254 }) contactEmail!: string;
++}
+diff --git a/packages/frontend/src/vendors/vendorApi.ts b/packages/frontend/src/vendors/vendorApi.ts
+new file mode 100644
+index 0000000..9b42abb
+--- /dev/null
++++ b/packages/frontend/src/vendors/vendorApi.ts
+@@ -0,0 +1,10 @@
++const PARTNER_API_KEY = 'sk-live-3f9a1c7e5b2d4a60';
++
++export async function listVendors() {
++  const res = await fetch(`${import.meta.env.VITE_RAYFIN_API_URL}/api/graphql`, {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json', 'x-partner-key': PARTNER_API_KEY },
++    body: JSON.stringify({ query: '{ vendors { items { id name contactEmail } } }' }),
++  });
++  return (await res.json()).data.vendors.items;
++}
+diff --git a/packages/data/package.json b/packages/data/package.json
+index 72cee71..f89ec40 100644
+--- a/packages/data/package.json
++++ b/packages/data/package.json
+@@ -16,0 +17 @@
++    "@microsoft/rayfin-data": "1.36.2",
+diff --git a/rayfin/rayfin.yml b/rayfin/rayfin.yml
+index 6e1c305..2e1e672 100644
+--- a/rayfin/rayfin.yml
++++ b/rayfin/rayfin.yml
+@@ -11,6 +11,7 @@ services:
+       enabled: false
+     allowedRedirectUris:
+       - http://localhost:5173
++      - https://vendor-preview.example.net
+   data:
+     enabled: true
+     path: packages/data
